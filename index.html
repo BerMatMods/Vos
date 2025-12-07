@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es" manifest="app.manifest">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#6a11cb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VoiceCraft Pro" />
+  <title>VoiceCraft Pro — TTS Premium</title>
+  <link rel="manifest" href="data:application/manifest+json,{
+    %22name%22:%22VoiceCraft%20Pro%22,
+    %22short_name%22:%22VoiceCraft%22,
+    %22start_url%22:%22./%22,
+    %22display%22:%22standalone%22,
+    %22background_color%22:%22%230f0c29%22,
+    %22theme_color%22:%22%236a11cb%22,
+    %22icons%22:[{
+      %22src%22:%22image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ccircle%20cx='50'%20cy='50'%20r='45'%20fill='%236a11cb'/%3E%3Cpath%20d='M30,50%20L45,35%20L45,65%20Z%20M55,35%20L70,50%20L55,65%20Z'%20fill='white'/%3E%3C/svg%3E%22,
+      %22sizes%22:%22192x192%22,
+      %22type%22:%22image/svg+xml%22
+    }]
+  }">
+  <style>
+    /* ===== RESET & VARIABLES ===== */
+    :root {
+      --primary: #6a11cb;
+      --primary-dark: #4a00e0;
+      --secondary: #8e2de2;
+      --accent: #f857a6;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --gray: #6c757d;
+      --success: #28a745;
+      --danger: #dc3545;
+      --border-radius: 16px;
+      --shadow: 0 10px 30px -10px rgba(106, 17, 203, 0.4);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: white;
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      overflow-x: hidden;
+    }
+
+    /* ===== UTILITIES ===== */
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 24px;
+      border-radius: 50px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+      font-size: 16px;
+      text-decoration: none;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .btn-outline { background: transparent; border: 2px solid white; color: white; }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-success { background: var(--success); color: white; }
+
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border-radius: var(--border-radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .tag-pro { background: var(--accent); color: white; }
+    .tag-free { background: #495057; color: #adb5bd; }
+
+    .hidden { display: none !important; }
+
+    /* ===== HEADER ===== */
+    header {
+      text-align: center;
+      padding: 30px 20px 20px;
+    }
+    .logo {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #f857a6, #ff5858);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 8px;
+    }
+    .subtitle { color: #aaa; font-size: 16px; }
+
+    /* ===== TEXT AREA ===== */
+    #texto {
+      width: 100%;
+      min-height: 140px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 20px;
+      font-size: 18px;
+      color: white;
+      resize: vertical;
+      margin-bottom: 20px;
+      transition: var(--transition);
+    }
+    #texto:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.3);
+    }
+
+    /* ===== CONTROLS GRID ===== */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #e0e0e0;
+    }
+
+    .slider-container {
+      position: relative;
+    }
+    .slider-value {
+      position: absolute;
+      right: 0;
+      top: -22px;
+      background: rgba(0,0,0,0.5);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    /* ===== VOICE SELECT ===== */
+    #voz {
+      width: 100%;
+      background: rgba(0,0,0,0.3);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 16px;
+      appearance: none;
+      background-image: url("image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      background-size: 16px;
+    }
+
+    /* ===== BUTTONS ===== */
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    #reproducir {
+      font-size: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .icon { font-size: 20px; }
+
+    /* ===== MODAL ===== */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .modal.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal-content {
+      background: white;
+      color: var(--dark);
+      border-radius: 20px;
+      width: 90%;
+      max-width: 500px;
+      overflow: hidden;
+      transform: scale(0.9);
+      transition: transform 0.3s;
+    }
+    .modal.active .modal-content {
+      transform: scale(1);
+    }
+    .modal-header {
+      background: var(--primary);
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-title { font-size: 20px; font-weight: 700; }
+    .modal-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-body {
+      padding: 24px;
+    }
+    .modal-footer {
+      padding: 16px 24px;
+      background: #f8f9fa;
+      text-align: right;
+      border-top: 1px solid #eee;
+    }
+
+    /* ===== ADS ===== */
+    .ad-banner {
+      background: #ff6b6b;
+      color: white;
+      text-align: center;
+      padding: 12px;
+      font-weight: bold;
+      border-radius: 12px;
+      margin: 15px 0;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255,107,107,0.4); }
+      70% { box-shadow: 0 0 0 12px rgba(255,107,107,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,107,107,0); }
+    }
+
+    /* ===== PRO BADGE ===== */
+    .pro-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: var(--accent);
+      color: white;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 10px;
+      z-index: 10;
+    }
+
+    /* ===== STATUS BAR ===== */
+    #estado {
+      text-align: center;
+      margin-top: 16px;
+      min-height: 24px;
+      font-size: 15px;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+      color: #888;
+    }
+
+    /* ===== MOBILE OPTIMIZATION ===== */
+    @media (max-width: 480px) {
+      .controls-grid { grid-template-columns: 1fr; }
+      .action-buttons { grid-template-columns: 1fr; }
+      .logo { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="logo">VoiceCraft 🎙️</div>
+    <div class="subtitle">Convierte texto en voz con estilo profesional</div>
+  </header>
+
+  <div class="container">
+    <!-- TEXT INPUT -->
+    <div class="card">
+      <textarea id="texto" placeholder="Escribe tu texto aquí... ¡Prueba con: 'Hola, soy VoiceCraft Pro!'"></textarea>
+    </div>
+
+    <!-- PRO BADGE (solo visible si es PRO) -->
+    <div id="pro-badge" class="pro-badge hidden">PRO</div>
+
+    <!-- VOICE SELECT -->
+    <div class="card">
+      <label for="voz">🗣️ Selecciona una voz</label>
+      <select id="voz">
+        <option value="0">🔹 Estándar (Neutra)</option>
+        <option value="1">🤖 Robot (grave + lento)</option>
+        <option value="2">👶 Niño (agudo + rápido)</option>
+        <option value="3">🎤 Mickey Mouse (muy agudo)</option>
+        <option value="4">⚽ Cristiano Ronaldo (grave + potente)</option>
+        <option value="5">🌸 Hatsune Miku (dulce + melódico)</option>
+        <option value="6">🧙 Gandalf (muy grave + lento)</option>
+        <option value="7">🚀 Narrador Épico (profundo + dramático)</option>
+      </select>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="card">
+      <div class="controls-grid">
+        <div class="control-group">
+          <label>⚡ Velocidad</label>
+          <div class="slider-container">
+            <input type="range" id="velocidad" min="0.5" max="2" step="0.1" value="1.0">
+            <span class="slider-value" id="velocidad-valor">1.0</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>🎵 Tono (Agudeza)</label>
+          <div class="slider-container">
+            <input type="range" id="tono" min="0" max="2" step="0.1" value="1.0">
+            <span class="slider-value" id="tono-valor">1.0</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>🔊 Volumen</label>
+          <div class="slider-container">
+            <input type="range" id="volumen" min="0" max="1" step="0.1" value="1.0">
+            <span class="slider-value" id="volumen-valor">1.0</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>🎭 Énfasis <span class="tag tag-free">Gratis</span></label>
+          <select id="enfasis">
+            <option value="normal">Normal</option>
+            <option value="fuerte">Fuerte (PRO)</option>
+            <option value="susurro">Susurro (PRO)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANUNCIOS (solo en versión gratuita) -->
+    <div id="ads" class="ad-banner">
+      🚨 ¡Actualiza a PRO para eliminar este molesto anuncio!
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="action-buttons">
+      <button id="reproducir" class="btn btn-primary">
+        <span class="icon">▶️</span> Reproducir
+      </button>
+      <button id="upgrade-btn" class="btn btn-outline">
+        <span class="icon">✨</span> Ir a PRO
+      </button>
+    </div>
+
+    <!-- STATUS -->
+    <div id="estado"></div>
+  </div>
+
+  <!-- MODAL: UPGRADE -->
+  <div id="modal-upgrade" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">✨ VoiceCraft Pro</div>
+        <button class="modal-close" id="close-upgrade">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>¡Desbloquea la experiencia completa!</strong></p>
+        <ul style="margin: 16px 0; padding-left: 20px;">
+          <li>✅ 8 voces premium incluidas (Mickey, Miku, Ronaldo, etc.)</li>
+          <li>✅ Sin anuncios molestos</li>
+          <li>✅ Énfasis avanzado: <em>fuerte</em>, <em>susurro</em>, <em>épico</em></li>
+          <li>✅ Guardar audio como MP3 (próximamente)</li>
+          <li>✅ Prioridad en soporte técnico</li>
+        </ul>
+        <div style="background:#f8f9fa; padding:16px; border-radius:12px; margin:20px 0;">
+          <div style="font-size:18px; font-weight:bold; color:#212529;">💰 Solo por 3 meses:</div>
+          <div style="display:flex; gap:12px; margin-top:10px;">
+            <div class="btn btn-success" onclick="selectPlan('usd')">🇺🇸 $3 USD</div>
+            <div class="btn btn-success" onclick="selectPlan('pen')">🇵🇪 S/10 PEN</div>
+          </div>
+        </div>
+        <p style="font-size:14px; color:#666;">
+          <em>Desarrollado por <strong>AnthZz Berrocal</strong> — Especialista en HTML & Web Apps</em>
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="close-upgrade-2">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PAYMENT -->
+  <div id="modal-payment" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">🔐 Pago Seguro</div>
+        <button class="modal-close" id="close-payment">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Seleccionaste: <strong id="plan-selected"></strong></p>
+        <div style="background:#e9ecef; padding:16px; border-radius:12px; margin:16px 0; text-align:center;">
+          <div style="font-size:24px; font-weight:bold; color:#212529;">QR de Pago</div>
+          <div style="margin:12px 0; font-size:14px;">(Simulación — en producción usaría Stripe/PayPal)</div>
+          <div style="font-family:monospace; background:white; padding:12px; border-radius:8px; color:#212529;">
+            [ QR SIMULADO: VoiceCraft-PRO-3M ]
+          </div>
+        </div>
+        <p style="text-align:center; font-weight:bold; color:#28a745;">
+          ✅ ¡Pago exitoso! Versión PRO activada por 3 meses.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="activate-pro">Activar PRO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PRO ACTIVATED -->
+  <div id="modal-pro" class="modal">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#28a745;">
+        <div class="modal-title">🎉 ¡Felicidades!</div>
+        <button class="modal-close" id="close-pro">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="font-size:60px; margin:10px 0;">✨</div>
+        <h3 style="color:#212529;">VoiceCraft Pro Activado</h3>
+        <p style="color:#666; margin:16px 0;">
+          Disfruta de todas las voces premium y funciones avanzadas por <strong>3 meses</strong>.
+        </p>
+        <p style="background:#d4edda; color:#155724; padding:12px; border-radius:10px;">
+          <strong>¡Sin anuncios para siempre (mientras dure tu suscripción)!</strong>
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-success" id="close-pro-2">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 <strong>AnthZz Berrocal</strong> • voicecraft.pro • v2.1
+  </footer>
+
+  <script>
+    // ===== CONFIGURACIÓN =====
+    const APP_NAME = "VoiceCraft Pro";
+    const PRO_PRICE_USD = 3;
+    const PRO_PRICE_PEN = 10;
+    const PRO_DURATION_DAYS = 90;
+
+    // Simular estado: cambiar a `true` para probar PRO sin pagar
+    let isPro = localStorage.getItem('voicecraft_pro') === 'true';
+    let proExpiry = localStorage.getItem('voicecraft_expiry') || null;
+
+    // Verificar expiración
+    const checkProStatus = () => {
+      if (!isPro) return;
+      if (proExpiry) {
+        const now = new Date();
+        const expiryDate = new Date(proExpiry);
+        if (now > expiryDate) {
+          // Expiró → revertir
+          isPro = false;
+          localStorage.removeItem('voicecraft_pro');
+          localStorage.removeItem('voicecraft_expiry');
+          location.reload();
+        }
+      }
+    };
+
+    // ===== UI Helpers =====
+    const showModal = (id) => {
+      document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    };
+    const hideModals = () => {
+      document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+    };
+
+    // ===== INIT =====
+    document.addEventListener('DOMContentLoaded', () => {
+      checkProStatus();
+      updateUI();
+
+      // Cerrar modales con X o fuera
+      document.querySelectorAll('.modal-close, .modal').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target === el || e.target.classList.contains('modal-close')) {
+            hideModals();
+          }
+        });
+      });
+
+      // Botones
+      document.getElementById('upgrade-btn').addEventListener('click', () => showModal('modal-upgrade'));
+      document.getElementById('close-upgrade').addEventListener('click', hideModals);
+      document.getElementById('close-upgrade-2').addEventListener('click', hideModals);
+      document.getElementById('close-payment').addEventListener('click', hideModals);
+      document.getElementById('close-pro').addEventListener('click', hideModals);
+      document.getElementById('close-pro-2').addEventListener('click', hideModals);
+
+      // Sliders
+      const sliders = [
+        { id: 'velocidad', display: 'velocidad-valor' },
+        { id: 'tono', display: 'tono-valor' },
+        { id: 'volumen', display: 'volumen-valor' }
+      ];
+      sliders.forEach(s => {
+        const input = document.getElementById(s.id);
+        const display = document.getElementById(s.display);
+        input.addEventListener('input', () => display.textContent = input.value);
+      });
+
+      // Reproducir
+      document.getElementById('reproducir').addEventListener('click', reproducir);
+
+      // Simular carga de voces del sistema (para compatibilidad)
+      speechSynthesis.onvoiceschanged = cargarVocesSimuladas;
+      cargarVocesSimuladas();
+    });
+
+    // ===== SIMULAR VOCES (sin depender de las del sistema) =====
+    const VOZES_PROFILES = [
+      // [velocidad, tono, volumen, nombre, requiere-pro]
+      [1.0, 1.0, 1.0, "Estándar", false],
+      [0.7, 0.6, 1.0, "Robot", false],
+      [1.4, 1.8, 0.9, "Niño", false],
+      [1.2, 2.0, 0.8, "Mickey Mouse", true],
+      [0.9, 0.5, 1.0, "Cristiano Ronaldo", true],
+      [1.1, 1.6, 0.95, "Hatsune Miku", true],
+      [0.6, 0.4, 1.0, "Gandalf", true],
+      [0.8, 0.7, 1.0, "Narrador Épico", true],
+    ];
+
+    function cargarVocesSimuladas() {
+      const select = document.getElementById('voz');
+      select.innerHTML = '';
+      VOZES_PROFILES.forEach((v, i) => {
+        const [rate, pitch, vol, name, pro] = v;
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = `${name}${pro ? ' ⭐' : ''}`;
+        if (pro && !isPro) option.disabled = true;
+        select.appendChild(option);
+      });
+      updateUI();
+    }
+
+    // ===== REPRODUCIR =====
+    function reproducir() {
+      const texto = document.getElementById('texto').value.trim();
+      const estado = document.getElementById('estado');
+      const vozIndex = parseInt(document.getElementById('voz').value);
+
+      if (!texto) {
+        estado.textContent = "⚠️ Escribe algo primero";
+        estado.style.color = "#ffcc00";
+        return;
+      }
+
+      // Cancelar anterior
+      speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(texto);
+
+      // Aplicar perfil de voz
+      const [rate, pitch, volume, name, pro] = VOZES_PROFILES[vozIndex];
+      if (pro && !isPro) {
+        estado.textContent = "🔒 Esta voz es PRO. ¡Actualiza para usarla!";
+        estado.style.color = "#ff5252";
+        showModal('modal-upgrade');
+        return;
+      }
+
+      utterance.rate = parseFloat(document.getElementById('velocidad').value);
+      utterance.pitch = parseFloat(document.getElementById('tono').value);
+      utterance.volume = parseFloat(document.getElementById('volumen').value);
+
+      // Ajustes adicionales por perfil (opcional)
+      if (name === "Mickey Mouse") {
+        utterance.pitch = 2.0;
+        utterance.rate = 1.3;
+      } else if (name === "Cristiano Ronaldo") {
+        utterance.pitch = 0.5;
+        utterance.rate = 0.85;
+      }
+
+      // Énfasis (simulado con pitch/volume)
+      const enfasis = document.getElementById('enfasis').value;
+      if (enfasis === 'fuerte' && !isPro) {
+        estado.textContent = "🔒 Énfasis 'fuerte' es PRO";
+        showModal('modal-upgrade');
+        return;
+      }
+      if (enfasis === 'fuerte') {
+        utterance.pitch += 0.2;
+        utterance.volume = Math.min(1.0, utterance.volume + 0.2);
+      } else if (enfasis === 'susurro' && !isPro) {
+        estado.textContent = "🔒 Énfasis 'susurro' es PRO";
+        showModal('modal-upgrade');
+        return;
+      } else if (enfasis === 'susurro') {
+        utterance.volume = 0.4;
+        utterance.rate = 0.9;
+      }
+
+      // Eventos
+      utterance.onstart = () => {
+        estado.textContent = `🔊 Reproduciendo con: ${name}`;
+        estado.style.color = "#4caf50";
+      };
+      utterance.onend = () => {
+        estado.textContent = "✅ Listo";
+        estado.style.color = "#4caf50";
+      };
+      utterance.onerror = (e) => {
+        estado.textContent = `❌ Error: ${e.error || 'Voz no disponible'}`;
+        estado.style.color = "#f44336";
+      };
+
+      speechSynthesis.speak(utterance);
+    }
+
+    // ===== UI UPDATE =====
+    function updateUI() {
+      document.getElementById('pro-badge').classList.toggle('hidden', !isPro);
+      document.getElementById('ads').classList.toggle('hidden', isPro);
+
+      // Deshabilitar opciones PRO en gratis
+      const enfasisSelect = document.getElementById('enfasis');
+      if (!isPro) {
+        for (let i = 1; i < enfasisSelect.options.length; i++) {
+          if (enfasisSelect.options[i].value !== 'normal') {
+            enfasisSelect.options[i].disabled = true;
+          }
+        }
+      }
+
+      // Recargar voces con estado actualizado
+      const currentVoz = document.getElementById('voz').value;
+      cargarVocesSimuladas();
+      document.getElementById('voz').value = currentVoz;
+    }
+
+    // ===== PAYMENT =====
+    window.selectPlan = (currency) => {
+      const plan = currency === 'usd' 
+        ? `$${PRO_PRICE_USD} USD` 
+        : `S/${PRO_PRICE_PEN} PEN`;
+      document.getElementById('plan-selected').textContent = plan;
+      showModal('modal-payment');
+    };
+
+    document.getElementById('activate-pro').addEventListener('click', () => {
+      // Simular activación
+      isPro = true;
+      const expiry = new Date();
+      expiry.setDate(expiry.getDate() + PRO_DURATION_DAYS);
+      proExpiry = expiry.toISOString();
+      
+      localStorage.setItem('voicecraft_pro', 'true');
+      localStorage.setItem('voicecraft_expiry', proExpiry);
+      
+      showModal('modal-pro');
+      setTimeout(() => {
+        hideModals();
+        updateUI();
+      }, 2000);
+    });
+  </script>
+</body>
+</html>
